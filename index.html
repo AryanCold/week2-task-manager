@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Interactive Task Manager</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <span class="logo">⚡ TaskFlow</span>
+        <span class="tagline">Stay on top of everything</span>
+      </div>
+      <div class="header-right">
+        <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode" aria-label="Toggle theme">
+          <span class="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Stats Bar -->
+      <section class="stats" aria-label="Task statistics">
+        <div class="stat-card">
+          <span class="stat-number" id="totalTasks">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-card active-stat">
+          <span class="stat-number" id="activeTasks">0</span>
+          <span class="stat-label">Active</span>
+        </div>
+        <div class="stat-card completed-stat">
+          <span class="stat-number" id="completedTasks">0</span>
+          <span class="stat-label">Done</span>
+        </div>
+        <div class="stat-card">
+          <div class="progress-ring-container">
+            <svg class="progress-ring" width="48" height="48" viewBox="0 0 48 48">
+              <circle class="progress-ring-bg" cx="24" cy="24" r="20" />
+              <circle class="progress-ring-fill" id="progressRing" cx="24" cy="24" r="20"
+                stroke-dasharray="125.66" stroke-dashoffset="125.66" />
+            </svg>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <span class="stat-label">Progress</span>
+        </div>
+      </section>
+
+      <!-- Add Task Form -->
+      <section class="add-task-section" aria-label="Add a task">
+        <div class="add-task-card">
+          <div class="input-row">
+            <input
+              type="text"
+              id="taskInput"
+              class="task-input"
+              placeholder="What needs to get done?"
+              maxlength="200"
+              autocomplete="off"
+              aria-label="New task description"
+            />
+            <select id="prioritySelect" class="priority-select" aria-label="Priority">
+              <option value="low">🟢 Low</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+            <input type="date" id="dueDateInput" class="due-date-input" aria-label="Due date" />
+            <button class="add-btn" id="addBtn" aria-label="Add task">Add Task</button>
+          </div>
+          <div class="input-hint">Press <kbd>Enter</kbd> to add · <kbd>Ctrl+Z</kbd> to undo last delete</div>
+        </div>
+      </section>
+
+      <!-- Search & Filters -->
+      <section class="controls" aria-label="Filter and search tasks">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search tasks..."
+            aria-label="Search tasks"
+          />
+        </div>
+        <div class="filter-group" role="group" aria-label="Filter by status">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="active">Active</button>
+          <button class="filter-btn" data-filter="completed">Completed</button>
+        </div>
+        <div class="sort-wrap">
+          <select id="sortSelect" class="sort-select" aria-label="Sort tasks">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="priority">By priority</option>
+            <option value="duedate">By due date</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Task List -->
+      <section class="task-section" aria-label="Task list">
+        <ul class="task-list" id="taskList" aria-live="polite"></ul>
+        <div class="empty-state" id="emptyState" hidden>
+          <span class="empty-icon">✅</span>
+          <p class="empty-title">Nothing here yet</p>
+          <p class="empty-sub">Add a task above to get started</p>
+        </div>
+      </section>
+
+      <!-- Bulk Actions -->
+      <section class="bulk-actions" id="bulkActions" aria-label="Bulk actions">
+        <span class="bulk-info" id="bulkInfo"></span>
+        <div class="bulk-btns">
+          <button class="bulk-btn" id="clearCompletedBtn">Clear Completed</button>
+          <button class="bulk-btn danger" id="clearAllBtn">Clear All</button>
+          <button class="bulk-btn export" id="exportBtn">⬇ Export</button>
+          <label class="bulk-btn import" for="importFile">⬆ Import</label>
+          <input type="file" id="importFile" accept=".json" style="display:none" aria-label="Import tasks" />
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal">
+      <h2 class="modal-title" id="modalTitle">Edit Task</h2>
+      <input type="text" id="editInput" class="modal-input" maxlength="200" aria-label="Edit task text" />
+      <div class="modal-row">
+        <select id="editPriority" class="priority-select" aria-label="Edit priority">
+          <option value="low">🟢 Low</option>
+          <option value="medium">🟡 Medium</option>
+          <option value="high">🔴 High</option>
+        </select>
+        <input type="date" id="editDueDate" class="due-date-input" aria-label="Edit due date" />
+      </div>
+      <div class="modal-actions">
+        <button class="modal-cancel" id="modalCancel">Cancel</button>
+        <button class="modal-save" id="modalSave">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
